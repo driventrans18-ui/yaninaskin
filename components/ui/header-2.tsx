@@ -49,7 +49,9 @@ function LanguageSwitcher({
 	);
 }
 
-export function Header({ onBookNow }: { onBookNow?: () => void }) {
+// `bookingsOpen`: true shows the Book button, false removes it (the owner has
+// paused requests), null keeps its space but hides it until we know.
+export function Header({ onBookNow, bookingsOpen = true }: { onBookNow?: () => void; bookingsOpen?: boolean | null }) {
 	const [open, setOpen] = React.useState(false);
 	const scrolled = useScroll(10);
 	const { lang, setLang } = useLanguage();
@@ -115,13 +117,17 @@ export function Header({ onBookNow }: { onBookNow?: () => void }) {
 						</a>
 					))}
 					<LanguageSwitcher lang={lang} setLang={setLang} className="ml-1" />
-					<button
-						type="button"
-						onClick={onBookNow}
-						className={buttonVariants({ variant: 'default' })}
-					>
-						{tr.bookNow}
-					</button>
+					{bookingsOpen !== false && (
+						<button
+							type="button"
+							onClick={onBookNow}
+							aria-hidden={bookingsOpen === null || undefined}
+							tabIndex={bookingsOpen === null ? -1 : undefined}
+							className={buttonVariants({ variant: 'default', className: bookingsOpen === null ? 'invisible' : '' })}
+						>
+							{tr.bookNow}
+						</button>
+					)}
 				</div>
 				<Button
 					size="icon"
@@ -168,19 +174,21 @@ export function Header({ onBookNow }: { onBookNow?: () => void }) {
 							setLang={setLang}
 							className="self-center"
 						/>
-						<button
-							type="button"
-							onClick={() => {
-								setOpen(false);
-								onBookNow?.();
-							}}
-							className={buttonVariants({
-								variant: 'default',
-								className: 'w-full justify-center',
-							})}
-						>
-							{tr.bookNow}
-						</button>
+						{bookingsOpen && (
+							<button
+								type="button"
+								onClick={() => {
+									setOpen(false);
+									onBookNow?.();
+								}}
+								className={buttonVariants({
+									variant: 'default',
+									className: 'w-full justify-center',
+								})}
+							>
+								{tr.bookNow}
+							</button>
+						)}
 					</div>
 				</div>
 			</div>

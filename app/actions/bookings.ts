@@ -69,7 +69,7 @@ export interface BookingInput {
 
 export type SubmitBookingResult =
   | { success: true; id: string | null; duplicate: boolean }
-  | { success: false; error: string; code: 'validation' | 'rate_limited' | 'server'; field?: string };
+  | { success: false; error: string; code: 'validation' | 'rate_limited' | 'closed' | 'server'; field?: string };
 
 const RATE_LIMITS = { ip: { max: 8, windowMin: 60 }, phone: { max: 4, windowMin: 60 } };
 
@@ -121,6 +121,10 @@ export async function submitBooking(input: BookingInput): Promise<SubmitBookingR
 
     const { settings, services } = await loadSettingsAndServices();
     const tz = settings.timezone;
+
+    // The owner has paused new requests: refuse even if a stale page still shows the form.
+    if (!settings.bookingsOpen)
+      return { success: false, error: 'New booking requests are closed right now.', code: 'closed' };
 
     // Date/time: accept YYYY-MM-DD + HH:MM (new form) or a legacy label.
     let preferredDate: string | null = null;

@@ -26,6 +26,7 @@ import { useToast } from '../_components/ui/Toast';
 import { CardSkeleton, Chip, ErrorState, Field, SectionTitle, Segmented, Switch } from '../_components/ui/Bits';
 import { Dialog, ConfirmDialog } from '../_components/ui/Dialog';
 import UnsavedGuard from '../_components/ui/UnsavedGuard';
+import BookingsOpenCard from '../_components/BookingsOpenCard';
 
 type Lang = 'en' | 'uk';
 const VARS = ['{name}', '{service}', '{date}', '{time}', '{price}'] as const;
@@ -77,6 +78,7 @@ export default function SettingsWorkspace() {
 
   const [form, setForm] = useState<Form>(formFrom(DEFAULT_SETTINGS));
   const [saved, setSaved] = useState('');
+  const [settings, setSettings] = useState<BookingSettings>(DEFAULT_SETTINGS);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -111,6 +113,7 @@ export default function SettingsWorkspace() {
     const [r, mail] = await Promise.all([getBookingSettings(), getEmailProviderStatus()]);
     setError(r.success ? null : r.error || 'load failed');
     const f = formFrom(r.data);
+    setSettings(r.data);
     setForm(f);
     setSaved(JSON.stringify(f));
     setEmailConfigured(mail.configured);
@@ -319,6 +322,14 @@ export default function SettingsWorkspace() {
         <ErrorState body={error} onRetry={() => void load()} />
       ) : (
         <div className="space-y-6">
+          {/* Website bookings on/off (saves immediately) */}
+          <BookingsOpenCard
+            withNote
+            open={settings.bookingsOpen}
+            note={settings.bookingsClosedNote}
+            onChange={(n) => setSettings((s) => ({ ...s, bookingsOpen: n.open, bookingsClosedNote: n.note }))}
+          />
+
           {/* Account */}
           <section className={card}>
             <SectionTitle>{t.secAccount}</SectionTitle>

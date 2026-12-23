@@ -125,6 +125,15 @@ export interface BookingSettings {
   tiktokUrl: string;
   socialLinks: Record<string, string>;
   requireReviewApproval: boolean;
+  // False while the owner isn't taking new booking requests from the website.
+  bookingsOpen: boolean;
+  // Optional line shown to visitors while closed.
+  bookingsClosedNote: ClosedNote;
+}
+
+export interface ClosedNote {
+  en?: string;
+  uk?: string;
 }
 
 export interface ServiceLite {

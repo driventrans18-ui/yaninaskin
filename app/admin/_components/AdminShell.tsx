@@ -207,6 +207,14 @@ export default function AdminShell({
               {subtitle && <p className="truncate text-sm text-muted-foreground">{subtitle}</p>}
             </div>
             <div className="flex shrink-0 items-center gap-2">
+              {!counts.bookingsOpen && active !== 'dashboard' && active !== 'settings' && (
+                <a
+                  href="/admin/settings"
+                  className="inline-flex h-8 items-center whitespace-nowrap rounded-full bg-amber-100 px-3 text-xs font-medium text-amber-900 ring-1 ring-inset ring-amber-300/70 hover:bg-amber-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  {t.bookingsClosedChip}
+                </a>
+              )}
               <AdminLangToggle />
               <a
                 href="/"

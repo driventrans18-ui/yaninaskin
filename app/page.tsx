@@ -46,6 +46,8 @@ interface AboutData {
   booking_start_hour?: number;
   booking_end_hour?: number;
   booking_open_days?: number[];
+  bookings_open?: boolean;
+  bookings_closed_note?: { en?: string; uk?: string } | null;
   featured_reviews?: string[];
   translations?: Record<
     string,
@@ -81,7 +83,13 @@ export default function Home() {
   const [bookingTreatment, setBookingTreatment] = useState('');
   const [bookingConfig, setBookingConfig] = useState<PublicBookingConfig | null>(null);
 
+  // Whether the owner is taking booking requests: null until the settings have
+  // loaded, so a paused site never flashes its Book buttons.
+  const bookingsOpen: boolean | null = loading ? null : about?.bookings_open !== false;
+  const closedNote = (lang === 'uk' ? about?.bookings_closed_note?.uk : '') || about?.bookings_closed_note?.en || '';
+
   const openBooking = (treatment = '') => {
+    if (!bookingsOpen) return;
     // Record what prompted the booking so GA shows which CTA / treatment drives
     // bookings. `treatment` is the specific service when opened from the list,
     // otherwise blank for the generic "Book Now" buttons.
@@ -191,10 +199,10 @@ export default function Home() {
       <SectionTracker />
 
       {/* ── HEADER ── */}
-      <Header onBookNow={() => openBooking()} />
+      <Header onBookNow={() => openBooking()} bookingsOpen={bookingsOpen} />
 
       {/* ── HERO ── */}
-      <HeroVideo onBookNow={() => openBooking()} />
+      <HeroVideo onBookNow={() => openBooking()} bookingsOpen={bookingsOpen} />
 
       {/* ── SERVICES ── */}
       <section id="services" className="px-6 py-24 bg-background scroll-mt-20">
@@ -207,7 +215,7 @@ export default function Home() {
 
           <ServicesAccordion
             categories={serviceCategories}
-            onBook={(treatment) => openBooking(treatment)}
+            onBook={bookingsOpen ? (treatment) => openBooking(treatment) : undefined}
             bookLabel={tr.services.bookNow}
           />
 
@@ -223,14 +231,16 @@ export default function Home() {
             </div>
           )}
 
-          <div className="mt-10 text-center">
-            <a
-              href="#book"
-              className="inline-flex items-center gap-2 text-sm font-medium text-foreground hover:text-accent transition-colors"
-            >
-              {tr.services.bookNow} <span aria-hidden>→</span>
-            </a>
-          </div>
+          {bookingsOpen && (
+            <div className="mt-10 text-center">
+              <a
+                href="#book"
+                className="inline-flex items-center gap-2 text-sm font-medium text-foreground hover:text-accent transition-colors"
+              >
+                {tr.services.bookNow} <span aria-hidden>→</span>
+              </a>
+            </div>
+          )}
         </div>
       </section>
 
@@ -366,16 +376,34 @@ export default function Home() {
       {/* ── BOOK CTA BAND ── */}
       <section id="book" className="px-6 py-24 bg-accent/15">
         <div className="mx-auto max-w-2xl text-center">
-          <h2 className="mb-4">{tr.book.heading}</h2>
-          <p className="mb-8 text-muted-foreground">{tr.book.body}</p>
-          <Button
-            variant="default"
-            size="pill"
-            onClick={() => openBooking()}
-          >
-            {tr.book.cta}
-            <span aria-hidden>→</span>
-          </Button>
+          {bookingsOpen === false ? (
+            <>
+              <p className="eyebrow mb-3">{tr.book.closedEyebrow}</p>
+              <h2 className="mb-4">{tr.book.closedHeading}</h2>
+              <p className="text-muted-foreground">{tr.book.closedBody}</p>
+              {closedNote && <p className="mt-3 font-medium text-foreground">{closedNote}</p>}
+              <Button asChild variant="outline" size="pill" className="mt-8">
+                <a href="#contact">
+                  {tr.book.closedCta}
+                  <span aria-hidden>→</span>
+                </a>
+              </Button>
+            </>
+          ) : (
+            <>
+              <h2 className="mb-4">{tr.book.heading}</h2>
+              <p className="mb-8 text-muted-foreground">{tr.book.body}</p>
+              <Button
+                variant="default"
+                size="pill"
+                onClick={() => openBooking()}
+                disabled={bookingsOpen === null}
+              >
+                {tr.book.cta}
+                <span aria-hidden>→</span>
+              </Button>
+            </>
+          )}
         </div>
       </section>
 
@@ -467,7 +495,7 @@ export default function Home() {
             <div>
               <p className="mb-4 text-xs uppercase tracking-widest text-background/50">{tr.footer.quickLinks}</p>
               <div className="flex flex-col gap-2">
-                {tr.footer.links.map(([label, href]) => (
+                {tr.footer.links.filter(([, href]) => bookingsOpen !== false || href !== '#book').map(([label, href]) => (
                   <a key={label} href={href} className="text-sm text-background/70 hover:text-background transition-colors duration-[var(--duration-normal)]">
                     {label}
                   </a>
@@ -515,7 +543,7 @@ export default function Home() {
         </div>
       </footer>
 
-      {bookingOpen && (
+      {bookingOpen && bookingsOpen && (
         <BookingModal
           phone={about?.phone}
           instagramUrl={about?.instagram_url}

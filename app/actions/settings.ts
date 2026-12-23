@@ -3,8 +3,8 @@
 import { requireAdmin } from '@/lib/requireAdmin';
 import { getAdminClient, getAnonClient } from '@/lib/supabaseAdmin';
 import { isSchemaError, errorMessage } from '@/lib/dbErrors';
-import { settingsFromRow, serviceLiteFromRow } from '@/lib/booking/settings';
-import type { BookingSettings, ServiceLite, BusinessHours, BlackoutDate, BlockedTime, ReplyTemplates, NotificationPrefs, ContactMethod } from '@/lib/booking/types';
+import { settingsFromRow, serviceLiteFromRow, cleanNote } from '@/lib/booking/settings';
+import type { BookingSettings, ServiceLite, BusinessHours, BlackoutDate, BlockedTime, ReplyTemplates, NotificationPrefs, ContactMethod, ClosedNote } from '@/lib/booking/types';
 
 // The about_content singleton row id (created on first save if missing).
 async function singletonId(): Promise<number | null> {
@@ -64,6 +64,8 @@ export interface SettingsPatch {
   instagram_url?: string;
   tiktok_url?: string;
   require_review_approval?: boolean;
+  bookings_open?: boolean;
+  bookings_closed_note?: ClosedNote;
   // Legacy columns kept in sync so older code paths keep working.
   booking_start_hour?: number;
   booking_end_hour?: number;
@@ -74,7 +76,7 @@ const ALLOWED_KEYS: (keyof SettingsPatch)[] = [
   'business_hours', 'blackout_dates', 'blocked_times', 'booking_min_notice_hours', 'booking_max_days_ahead',
   'booking_slot_minutes', 'booking_buffer_minutes', 'auto_archive_days', 'trash_retention_days', 'timezone',
   'currency', 'admin_lang', 'reply_templates', 'notification_prefs', 'contact_methods', 'social_links', 'phone',
-  'email', 'address', 'instagram_url', 'tiktok_url', 'require_review_approval', 'booking_start_hour',
+  'email', 'address', 'instagram_url', 'tiktok_url', 'require_review_approval', 'bookings_open', 'bookings_closed_note', 'booking_start_hour',
   'booking_end_hour', 'booking_open_days',
 ];
 
@@ -83,6 +85,8 @@ export async function saveBookingSettings(patch: SettingsPatch): Promise<{ succe
     await requireAdmin();
     const update: Record<string, unknown> = { updated_at: new Date().toISOString() };
     for (const k of ALLOWED_KEYS) if (k in patch) update[k] = patch[k];
+    if ('bookings_open' in patch) update.bookings_open = patch.bookings_open !== false;
+    if ('bookings_closed_note' in patch) update.bookings_closed_note = cleanNote(patch.bookings_closed_note);
     // Keep the legacy hour columns roughly in sync with the weekly hours so the
     // old public-site code (until redeployed) still offers sensible slots.
     if (patch.business_hours) {
@@ -123,6 +127,7 @@ export interface PublicBookingConfig {
   phone: string;
   instagramUrl: string;
   email: string;
+  bookingsOpen: boolean;
   services: { title: string; category: string; price: string; durationMinutes: number | null }[];
   // Busy windows (start/end ISO) so the form only offers free slots. Client
   // identities are never included.
@@ -171,6 +176,7 @@ export async function getPublicBookingConfig(): Promise<PublicBookingConfig> {
     phone: s.phone,
     instagramUrl: s.instagramUrl,
     email: s.email,
+    bookingsOpen: s.bookingsOpen,
     services: lite
       .filter((x) => x.active && x.bookable)
       .map((x) => ({ title: x.title, category: x.category, price: x.price, durationMinutes: x.durationMinutes })),
