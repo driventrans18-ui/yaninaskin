@@ -13,6 +13,8 @@ export interface AdminCounts {
   reviewsPending: number;
   messagesUnread: number;
   schemaOutdated: boolean;
+  // False while the website isn't taking booking requests (shown as a reminder).
+  bookingsOpen: boolean;
 }
 
 const EMPTY: AdminCounts = {
@@ -22,6 +24,7 @@ const EMPTY: AdminCounts = {
   reviewsPending: 0,
   messagesUnread: 0,
   schemaOutdated: false,
+  bookingsOpen: true,
 };
 
 // Badge counts for the navigation. Cheap head-only queries.
@@ -80,6 +83,12 @@ export async function getAdminCounts(): Promise<AdminCounts> {
   } catch {
     const m = await db.from('contact_submissions').select('id', { count: 'exact', head: true }).eq('read', false);
     out.messagesUnread = m.count ?? 0;
+  }
+  try {
+    const a = await db.from('about_content').select('bookings_open').limit(1).maybeSingle();
+    out.bookingsOpen = a.error ? true : a.data?.bookings_open !== false;
+  } catch {
+    out.bookingsOpen = true;
   }
   return out;
 }

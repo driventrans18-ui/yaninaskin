@@ -4,7 +4,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { t } from '../translations';
 import { Button } from '@/components/ui/button';
 
-export default function HeroVideo({ onBookNow }: { onBookNow?: () => void }) {
+export default function HeroVideo({ onBookNow, bookingsOpen = true }: { onBookNow?: () => void; bookingsOpen?: boolean | null }) {
   const { lang } = useLanguage();
   const tr = t[lang].hero;
 
@@ -50,8 +50,16 @@ export default function HeroVideo({ onBookNow }: { onBookNow?: () => void }) {
           {tr.body}
         </p>
         <div className="mt-8 flex flex-col sm:flex-row items-center gap-3">
-          {/* Primary — Book a Facial */}
-          <Button variant="hero-primary" size="pill" onClick={onBookNow}>
+          {/* Primary — Book a Facial (removed while the owner has paused requests) */}
+          {bookingsOpen !== false && (
+          <Button
+            variant="hero-primary"
+            size="pill"
+            onClick={onBookNow}
+            aria-hidden={bookingsOpen === null || undefined}
+            tabIndex={bookingsOpen === null ? -1 : undefined}
+            className={bookingsOpen === null ? 'invisible' : undefined}
+          >
             {tr.bookFacial}
             <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/30">
               <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -59,6 +67,7 @@ export default function HeroVideo({ onBookNow }: { onBookNow?: () => void }) {
               </svg>
             </span>
           </Button>
+          )}
           {/* Secondary — View Services */}
           <Button asChild variant="hero-secondary" size="pill">
             <a href="#services">

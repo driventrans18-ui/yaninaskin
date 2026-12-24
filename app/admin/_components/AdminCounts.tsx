@@ -11,6 +11,7 @@ const EMPTY: AdminCounts = {
   reviewsPending: 0,
   messagesUnread: 0,
   schemaOutdated: false,
+  bookingsOpen: true,
 };
 
 const Ctx = createContext<{ counts: AdminCounts; refresh: () => Promise<void>; loaded: boolean }>({

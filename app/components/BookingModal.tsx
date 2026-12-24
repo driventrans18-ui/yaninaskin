@@ -224,7 +224,7 @@ export default function BookingModal({
       } else if (result.code === 'validation' && result.field) {
         setErrors((prev) => ({ ...prev, [result.field as string]: result.error }));
       } else {
-        setServerError(result.code === 'rate_limited' ? tr.rateLimited : tr.serverError);
+        setServerError(result.code === 'rate_limited' ? tr.rateLimited : result.code === 'closed' ? tr.closed : tr.serverError);
       }
     } catch {
       setServerError(tr.serverError);

@@ -3,6 +3,7 @@ import type {
   BlockedTime,
   BookingSettings,
   BusinessHours,
+  ClosedNote,
   ContactMethod,
   ReplyTemplates,
   ServiceLite,
@@ -38,6 +39,8 @@ export const DEFAULT_SETTINGS: BookingSettings = {
   tiktokUrl: '',
   socialLinks: {},
   requireReviewApproval: false,
+  bookingsOpen: true,
+  bookingsClosedNote: {},
 };
 
 const num = (v: unknown, d: number) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
@@ -84,6 +87,17 @@ function cleanHours(v: unknown): BusinessHours | null {
   return out;
 }
 
+export function cleanNote(v: unknown): ClosedNote {
+  const raw = parseJson(v);
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const out: ClosedNote = {};
+  for (const k of ['en', 'uk'] as const) {
+    const s = (raw as Record<string, unknown>)[k];
+    if (typeof s === 'string' && s.trim()) out[k] = s.trim().slice(0, 240);
+  }
+  return out;
+}
+
 // Build a fully-defaulted settings object from the about_content row (which may
 // pre-date the migration, in which case the legacy hour columns are used).
 export function settingsFromRow(row: Record<string, unknown> | null | undefined): BookingSettings {
@@ -98,6 +112,7 @@ export function settingsFromRow(row: Record<string, unknown> | null | undefined)
   const templates = parseJson(row.reply_templates);
   const prefs = parseJson(row.notification_prefs);
   const social = parseJson(row.social_links);
+  const note = parseJson(row.bookings_closed_note);
   return {
     timezone: str(row.timezone, DEFAULT_TZ) || DEFAULT_TZ,
     businessHours: hours,
@@ -125,6 +140,9 @@ export function settingsFromRow(row: Record<string, unknown> | null | undefined)
     tiktokUrl: str(row.tiktok_url),
     socialLinks: social && typeof social === 'object' ? social : {},
     requireReviewApproval: Boolean(row.require_review_approval),
+    // Missing column (migration not run yet) means open, as before.
+    bookingsOpen: row.bookings_open !== false,
+    bookingsClosedNote: cleanNote(note),
   };
 }
 

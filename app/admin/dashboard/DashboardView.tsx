@@ -23,6 +23,7 @@ import BookingCard, { StatusChip } from '../bookings/BookingCard';
 import BookingDrawer from '../bookings/BookingDrawer';
 import { displayName, formatPreferred } from '../bookings/bookingFormat';
 import { trashBookings, restoreBookings } from '../../actions/bookings';
+import BookingsOpenCard from '../_components/BookingsOpenCard';
 
 const REVIEW_NEEDS = (r: AdminReview) => !r.approved && !r.hidden && !r.deleted_at;
 
@@ -192,6 +193,12 @@ export default function DashboardView() {
         <ErrorState body={error} onRetry={() => void load()} />
       ) : (
         <div className="grid gap-5 lg:grid-cols-3">
+          <BookingsOpenCard
+            className="lg:col-span-3"
+            open={settings.bookingsOpen}
+            note={settings.bookingsClosedNote}
+            onChange={(n) => setSettings((s) => ({ ...s, bookingsOpen: n.open, bookingsClosedNote: n.note }))}
+          />
           {/* Today / tomorrow */}
           <section className="rounded-2xl border border-border bg-card p-4 lg:col-span-2">
             <div className="grid gap-4 sm:grid-cols-2">

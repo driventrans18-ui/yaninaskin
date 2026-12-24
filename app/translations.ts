@@ -288,6 +288,10 @@ export const t = {
       heading: 'Ready to Glow?',
       body: 'Book your appointment online. New clients always welcome in Rochester, NY.',
       cta: 'Book Your Appointment',
+      closedEyebrow: 'Booking update',
+      closedHeading: 'Currently Not Accepting New Clients',
+      closedBody: 'Yanina’s schedule is full, so online booking requests are paused for now. Existing clients are welcome to reach out directly.',
+      closedCta: 'Contact Yanina',
     },
 
     // Booking popup (opens the visitor's text-message app pre-filled)
@@ -350,6 +354,7 @@ export const t = {
       emailInvalid: 'That email address doesn’t look right.',
       rateLimited: 'Too many requests from this device. Please try again later or text us directly.',
       serverError: 'Something went wrong. Please try again or text us directly.',
+      closed: 'Online booking requests are paused right now. Please check back soon.',
       noSlots: 'No times available on this day.',
       noticeNote: 'Appointments need at least {n} hours’ notice.',
       preferredOptional: 'Optional. You can also just describe what works for you.',
@@ -793,6 +798,10 @@ export const t = {
       heading: 'Готові сяяти?',
       body: 'Запишіться онлайн. Нові клієнти завжди вітаються в Рочестері, Нью-Йорк.',
       cta: 'Записатися на прийом',
+      closedEyebrow: 'Щодо запису',
+      closedHeading: 'Наразі запис нових клієнтів закрито',
+      closedBody: 'Графік Яніни заповнений, тому онлайн-запис тимчасово призупинено. Постійні клієнти можуть звертатися напряму.',
+      closedCta: 'Написати Яніні',
     },
 
     // Booking popup (opens the visitor's text-message app pre-filled)
@@ -854,6 +863,7 @@ export const t = {
       emailInvalid: 'Електронна адреса виглядає некоректно.',
       rateLimited: 'Забагато запитів із цього пристрою. Спробуйте пізніше або напишіть нам напряму.',
       serverError: 'Щось пішло не так. Спробуйте ще раз або напишіть нам напряму.',
+      closed: 'Онлайн-запис зараз призупинено. Будь ласка, завітайте пізніше.',
       noSlots: 'На цей день немає вільного часу.',
       noticeNote: 'Записуватися потрібно щонайменше за {n} год.',
       preferredOptional: 'Необов’язково. Можна просто описати, який час вам зручний.',
@@ -1294,6 +1304,10 @@ export const t = {
       heading: '¿Lista para Brillar?',
       body: 'Reserva tu cita en línea. Nuevas clientas siempre bienvenidas en Rochester, NY.',
       cta: 'Reservar tu Cita',
+      closedEyebrow: 'Aviso de reservas',
+      closedHeading: 'Por ahora no se aceptan nuevas clientas',
+      closedBody: 'La agenda de Yanina está completa, por lo que las solicitudes de reserva en línea están en pausa. Las clientas actuales pueden escribirle directamente.',
+      closedCta: 'Contactar a Yanina',
     },
 
     // Booking popup (opens the visitor's text-message app pre-filled)
@@ -1355,6 +1369,7 @@ export const t = {
       emailInvalid: 'Ese correo electrónico no parece correcto.',
       rateLimited: 'Demasiadas solicitudes desde este dispositivo. Inténtalo más tarde o escríbenos directamente.',
       serverError: 'Algo salió mal. Inténtalo de nuevo o escríbenos directamente.',
+      closed: 'Las solicitudes de reserva en línea están en pausa. Vuelve pronto.',
       noSlots: 'No hay horarios disponibles ese día.',
       noticeNote: 'Las citas requieren al menos {n} horas de anticipación.',
       preferredOptional: 'Opcional. También puedes describir qué horario te conviene.',
