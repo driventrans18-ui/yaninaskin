@@ -12,6 +12,7 @@ import TreatmentMedia from './components/TreatmentMedia';
 import TestimonialsRotate from './components/TestimonialsRotate';
 import ContactForm from './components/ContactForm';
 import BookingModal from './components/BookingModal';
+import BookingClosedModal from './components/BookingClosedModal';
 import SectionTracker from './components/SectionTracker';
 import { trackEvent } from '@/lib/gtag';
 import { useLanguage } from './context/LanguageContext';
@@ -83,13 +84,13 @@ export default function Home() {
   const [bookingTreatment, setBookingTreatment] = useState('');
   const [bookingConfig, setBookingConfig] = useState<PublicBookingConfig | null>(null);
 
-  // Whether the owner is taking booking requests: null until the settings have
-  // loaded, so a paused site never flashes its Book buttons.
+  // Whether the owner is taking booking requests (null until the settings have
+  // loaded). The Book buttons always show; while paused they open a notice
+  // instead of the form.
   const bookingsOpen: boolean | null = loading ? null : about?.bookings_open !== false;
   const closedNote = (lang === 'uk' ? about?.bookings_closed_note?.uk : '') || about?.bookings_closed_note?.en || '';
 
   const openBooking = (treatment = '') => {
-    if (!bookingsOpen) return;
     // Record what prompted the booking so GA shows which CTA / treatment drives
     // bookings. `treatment` is the specific service when opened from the list,
     // otherwise blank for the generic "Book Now" buttons.
@@ -199,10 +200,10 @@ export default function Home() {
       <SectionTracker />
 
       {/* ── HEADER ── */}
-      <Header onBookNow={() => openBooking()} bookingsOpen={bookingsOpen} />
+      <Header onBookNow={() => openBooking()} />
 
       {/* ── HERO ── */}
-      <HeroVideo onBookNow={() => openBooking()} bookingsOpen={bookingsOpen} />
+      <HeroVideo onBookNow={() => openBooking()} />
 
       {/* ── SERVICES ── */}
       <section id="services" className="px-6 py-24 bg-background scroll-mt-20">
@@ -215,7 +216,7 @@ export default function Home() {
 
           <ServicesAccordion
             categories={serviceCategories}
-            onBook={bookingsOpen ? (treatment) => openBooking(treatment) : undefined}
+            onBook={(treatment) => openBooking(treatment)}
             bookLabel={tr.services.bookNow}
           />
 
@@ -231,16 +232,14 @@ export default function Home() {
             </div>
           )}
 
-          {bookingsOpen && (
-            <div className="mt-10 text-center">
-              <a
-                href="#book"
-                className="inline-flex items-center gap-2 text-sm font-medium text-foreground hover:text-accent transition-colors"
-              >
-                {tr.services.bookNow} <span aria-hidden>→</span>
-              </a>
-            </div>
-          )}
+          <div className="mt-10 text-center">
+            <a
+              href="#book"
+              className="inline-flex items-center gap-2 text-sm font-medium text-foreground hover:text-accent transition-colors"
+            >
+              {tr.services.bookNow} <span aria-hidden>→</span>
+            </a>
+          </div>
         </div>
       </section>
 
@@ -397,7 +396,6 @@ export default function Home() {
                 variant="default"
                 size="pill"
                 onClick={() => openBooking()}
-                disabled={bookingsOpen === null}
               >
                 {tr.book.cta}
                 <span aria-hidden>→</span>
@@ -495,7 +493,7 @@ export default function Home() {
             <div>
               <p className="mb-4 text-xs uppercase tracking-widest text-background/50">{tr.footer.quickLinks}</p>
               <div className="flex flex-col gap-2">
-                {tr.footer.links.filter(([, href]) => bookingsOpen !== false || href !== '#book').map(([label, href]) => (
+                {tr.footer.links.map(([label, href]) => (
                   <a key={label} href={href} className="text-sm text-background/70 hover:text-background transition-colors duration-[var(--duration-normal)]">
                     {label}
                   </a>
@@ -543,7 +541,11 @@ export default function Home() {
         </div>
       </footer>
 
-      {bookingOpen && bookingsOpen && (
+      {bookingOpen && bookingsOpen === false && (
+        <BookingClosedModal note={closedNote} onClose={() => setBookingOpen(false)} />
+      )}
+
+      {bookingOpen && bookingsOpen !== false && (
         <BookingModal
           phone={about?.phone}
           instagramUrl={about?.instagram_url}
